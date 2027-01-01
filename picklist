@@ -1,0 +1,7 @@
+order_id,step,sku,name,position_m,quantity
+ORD-01,1,S01,Blue pen,2.0,20
+ORD-01,2,S02,Black pen,4.0,14
+ORD-01,3,S03,Notebook,8.0,6
+ORD-01,4,S06,Ruler,17.0,3
+ORD-01,5,S08,Marker,24.0,4
+ORD-01,6,S10,Sticky notes,30.0,5
