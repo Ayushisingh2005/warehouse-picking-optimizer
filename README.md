@@ -1,7 +1,9 @@
 # Warehouse Order Picking Optimizer
 
 A Python command-line tool that plans picks along one straight aisle. It reads an inventory and order lines from CSV, consolidates repeated SKUs and compares walking distance with the original order-line sequence.
-Watch the Demo-https://drive.google.com/file/d/1ciSHkU4gAiNp3o0bextmd8f0dD1QbqKK/view?usp=sharing
+
+Watch the Demo-https://drive.google.com/file/d/1ZYbpNbVa22ZvvTZSyGhVbVrtHxAih7oa/view?usp=sharing
+
 ## Run in VS Code
 
 Install Python 3.10 or later. Open this folder in VS Code and use **Terminal → New Terminal**.
