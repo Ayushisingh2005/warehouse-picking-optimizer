@@ -1,0 +1,124 @@
+Warehouse picking project — reconstructed discussion with AI
+*ME-
+
+I want to build an SDE-1 project for a real operational problem. Could a tool that reduces walking during warehouse picking be a useful one-day project?
+
+*AI
+
+Yes, if a nearby picker confirms that repeated trips are a problem. Start with one straight aisle and compare the existing pick sequence with a planned sequence. Measure distance from the same start and finish points. A real visit is still needed to establish whether the tool helps a specific person.
+2. Designing the inputs
+*ME-
+
+What should I put in the inventory and order CSV files?
+
+*AI
+
+Use sku,name,position_m for inventory and order_id,sku,quantity for orders. Keep each SKU unique in inventory. Several rows can share an order ID. Reject unknown SKUs, nonpositive quantities and invalid positions. Sample records are useful for testing until real observations are available.
+3. Planning the route
+*ME-
+
+How can I calculate a shorter route without adding a large optimization library?
+
+*AI
+
+For one straight aisle, compare a left-first traversal with a right-first traversal. Include travel from the start and to the finish. Consolidate repeated SKUs and collect items along the chosen traversal. This model assumes unrestricted movement and does not cover a multi-aisle warehouse.
+4. Comparing results
+*ME-
+
+How should I explain the output in the demo?
+
+*AI
+
+Run the original sample with python optimizer.py --order DEMO-01 if the demo filenames are unchanged. With renamed files, pass --inventory data/inventory.csv --orders data/orders.csv --order ORD-01.
+
+The original sample produced 130 m for the original sequence and 60 m for the planned route, a calculated difference of 70 m. These figures describe the sample and do not establish real time savings. Read the actual output for your own inputs.
+5. Testing edge cases
+*ME-
+
+What tests should I run before presenting the project?
+
+*AI
+
+Run python -m unittest -v. Check duplicate inventory SKUs, unknown order SKUs, invalid quantities and nonfinite positions. Verify that repeated order lines are combined. For a small set of positions, compare the planned distance with all possible sequences. Update test fixture paths if you rename the CSV files.
+6. Explaining limitations
+*ME-
+
+What limitations should I mention to the interviewer?
+
+*AI
+
+The model uses a single straight aisle and ignores congestion, picking time, cart capacity and stock availability. Distances are estimates based on the positions supplied. A useful next step is to observe a real picker and compare measured routes and times under normal working conditions.
+7. Preparing the demonstration
+*ME-
+
+What should I show in a three-minute recording?
+
+*AI
+
+Show the project folder, inventory and orders, then run the optimizer and explain the distance comparison. Export a checklist with --output picklist.csv and open it. Demonstrate an unknown order error, run the tests and finish with the limitations. Explain whether the data is a sample or personally collected.
+8. Reviewing the input files
+*ME-
+
+Can you show me what the CSV files should look like?
+
+*AI
+
+The project uses these columns. Here are a few rows from the sample files.
+
+data/demo_inventory.csv
+sku,name,position_m
+S01,Blue pen,2
+S02,Black pen,4
+S03,Notebook,8
+S04,Pencil,11
+data/demo_orders.csv
+order_id,sku,quantity
+DEMO-01,S08,4
+DEMO-01,S02,12
+DEMO-01,S06,3
+DEMO-01,S01,20
+A SKU connects an order line to a shelf position. Positions are in metres. The same order ID can appear on several lines.
+9. Reviewing distance calculation
+*ME-
+
+How does the code calculate the walking distance?
+
+*AI
+
+This function adds the absolute distance between consecutive points, including the start and finish.
+def distance(stops, start, finish):
+    points = [start, *stops, finish]
+    return sum(abs(b - a) for a, b in zip(points, points[1:]))
+For the single-aisle model, the program compares left-first and right-first traversals. It also combines quantities for repeated SKUs before writing the checklist.
+10. Reviewing validation
+*ME-
+
+What happens if an order refers to a product that does not exist?
+
+*AI
+
+The order loader checks the SKU against inventory. This excerpt shows the check and quantity validation.
+            sku = row['sku']
+            if sku not in inventory:
+                raise ValueError(f'unknown SKU {sku}')
+            quantity = int(row['quantity'])
+            if quantity <= 0:
+                raise ValueError('quantity must be a positive integer')
+
+The surrounding loader adds the file and row number to validation errors.
+11. Running and exporting
+*ME-
+
+Which commands should I use in the VS Code terminal?
+
+*AI
+
+From the project folder, run the original sample and export a checklist.
+python optimizer.py --order DEMO-01
+python optimizer.py --order DEMO-01 --output picklist.csv
+python -m unittest -v
+If you renamed the CSV files, pass their paths explicitly. Use an order ID that exists in your file.
+python optimizer.py --inventory data/inventory.csv --orders data/orders.csv --order ORD-01 --output picklist.csv
+The original sample output begins
+Order DEMO-01: 130.0 m original, 60.0 m planned, 70.0 m saved
+The difference is calculated from the sample positions. It does not measure actual picking time.
